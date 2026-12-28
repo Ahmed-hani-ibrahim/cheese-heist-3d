@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS, SAVE_SCHEMA_VERSION, SAVE_STORAGE_KEY } from './config';
-import { LEVEL_IDS, getNextLevelId } from './levels';
+import { LEVEL_IDS, LEVELS, getNextLevelId } from './levels';
 import type { GameSettings, GraphicsQuality, LevelId, LevelProgress, SaveData } from './types';
 
 export interface StorageLike {
@@ -10,13 +10,14 @@ export interface StorageLike {
 
 export function createDefaultSaveData(): SaveData {
   const levels = {} as Record<LevelId, LevelProgress>;
-  LEVEL_IDS.forEach((id, idx) => {
-    levels[id] = {
-      unlocked: idx === 0,
+  LEVELS.forEach((lvl, idx) => {
+    levels[lvl.id] = {
+      unlocked: idx === 0 || Boolean(lvl.unlockedByDefault),
       completed: false,
       bestStars: 0,
       bestTime: null,
       bestSpotted: null,
+      newBadgeCleared: false,
     };
   });
 
@@ -56,6 +57,7 @@ function sanitizeLevelProgress(raw: unknown, defaultUnlocked: boolean): LevelPro
       bestStars: 0,
       bestTime: null,
       bestSpotted: null,
+      newBadgeCleared: false,
     };
   }
   const obj = raw as Record<string, unknown>;
@@ -73,6 +75,7 @@ function sanitizeLevelProgress(raw: unknown, defaultUnlocked: boolean): LevelPro
       : null;
   const completed = obj.completed === true || bestStars > 0;
   const unlocked = defaultUnlocked || obj.unlocked === true || completed;
+  const newBadgeCleared = obj.newBadgeCleared === true || completed;
 
   return {
     unlocked,
@@ -80,6 +83,7 @@ function sanitizeLevelProgress(raw: unknown, defaultUnlocked: boolean): LevelPro
     bestStars,
     bestTime,
     bestSpotted,
+    newBadgeCleared,
   };
 }
 
@@ -110,8 +114,8 @@ export function parseSaveData(raw: string | null | undefined): SaveData {
       : {};
 
   const levels = {} as Record<LevelId, LevelProgress>;
-  LEVEL_IDS.forEach((id, idx) => {
-    levels[id] = sanitizeLevelProgress(rawLevels[id], idx === 0);
+  LEVELS.forEach((lvl, idx) => {
+    levels[lvl.id] = sanitizeLevelProgress(rawLevels[lvl.id], idx === 0 || Boolean(lvl.unlockedByDefault));
   });
 
   // Ensure progression consistency: completing a level always unlocks the next
@@ -192,6 +196,7 @@ export function recordLevelCompletion(
     bestTime: prev.bestTime === null ? cleanTime : Math.min(prev.bestTime, cleanTime),
     bestSpotted:
       prev.bestSpotted === null ? cleanSpotted : Math.min(prev.bestSpotted, cleanSpotted),
+    newBadgeCleared: true,
   };
 
   let unlockedNextLevel = false;

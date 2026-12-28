@@ -256,8 +256,10 @@ test('save round-trips cleanly and records completion improvements', () => {
 
 // ---------------- Level Integrity, Camera, Cheese, Traps & Win/Loss ----------------
 
-test('all three levels have open spawns, unique IDs, and valid camera bounds', () => {
-  assert.equal(LEVELS.length, 3);
+test('all four levels have open spawns, unique IDs, and valid camera bounds', () => {
+  assert.equal(LEVELS.length, 4);
+  const ids = new Set(LEVELS.map((l) => l.id));
+  assert.equal(ids.size, LEVELS.length);
   for (const lvl of LEVELS) {
     assert.ok(lvl.cheese.length >= 5, `${lvl.id} should have enough cheese`);
     assert.ok(lvl.traps.length >= 4, `${lvl.id} should have traps`);
@@ -531,4 +533,58 @@ test('cat clears sawPlayerHide memory when returning to patrol after search', ()
   stepCatAI(sim.cat, sim.player, level, 0.2, events);
   assert.equal(sim.cat.alertState, 'patrol');
   assert.equal(sim.cat.sawPlayerHide, false);
+});
+
+test('old 3-level save loads intact with stars preserved and christmas marked new and unlocked', () => {
+  const legacyJson = JSON.stringify({
+    version: 1,
+    settings: { musicVolume: 0.5, sfxVolume: 0.8, graphicsQuality: 'high', reduceMotion: false },
+    levels: {
+      kitchen: { unlocked: true, completed: true, bestStars: 3, bestTime: 41.2, bestSpotted: 0 },
+      pantry: { unlocked: true, completed: true, bestStars: 2, bestTime: 65.0, bestSpotted: 1 },
+      cellar: { unlocked: true, completed: false, bestStars: 0, bestTime: null, bestSpotted: null },
+    },
+  });
+  const loaded = parseSaveData(legacyJson);
+  assert.equal(loaded.levels.kitchen.bestStars, 3);
+  assert.equal(loaded.levels.kitchen.bestTime, 41.2);
+  assert.equal(loaded.levels.pantry.bestStars, 2);
+  assert.equal(loaded.levels.cellar.unlocked, true);
+  assert.equal(loaded.levels.cellar.completed, false);
+  assert.equal(loaded.levels.christmas.unlocked, true);
+  assert.equal(loaded.levels.christmas.completed, false);
+  assert.equal(loaded.levels.christmas.newBadgeCleared, false);
+
+  const mem = createMemoryStorage();
+  const afterWin = recordLevelCompletion(loaded, 'christmas', 3, 44.0, 0);
+  assert.equal(afterWin.save.levels.christmas.completed, true);
+  assert.equal(afterWin.save.levels.christmas.newBadgeCleared, true);
+  assert.equal(afterWin.save.levels.kitchen.bestStars, 3);
+  assert.equal(persistSaveData(afterWin.save, mem), true);
+
+  const reloaded = loadSaveData(mem);
+  assert.equal(reloaded.levels.christmas.newBadgeCleared, true);
+  assert.equal(reloaded.levels.christmas.bestStars, 3);
+  assert.equal(reloaded.levels.pantry.bestStars, 2);
+});
+
+test('christmas level matches kitchen difficulty, cheese count, trap count, and star thresholds', () => {
+  const kitchen = getLevelById('kitchen');
+  const xmas = getLevelById('christmas');
+  assert.equal(xmas.isNew, true);
+  assert.equal(xmas.festive, true);
+  assert.equal(xmas.cheese.length, kitchen.cheese.length);
+  assert.equal(xmas.traps.length, kitchen.traps.length);
+  assert.deepEqual(xmas.stars, kitchen.stars);
+  assert.equal(xmas.cat.patrolSpeed, kitchen.cat.patrolSpeed);
+  assert.equal(xmas.cat.suspiciousSpeed, kitchen.cat.suspiciousSpeed);
+  assert.equal(xmas.cat.chaseSpeed, kitchen.cat.chaseSpeed);
+  assert.equal(xmas.cat.searchSpeed, kitchen.cat.searchSpeed);
+  assert.equal(xmas.cat.visionRange, kitchen.cat.visionRange);
+  assert.equal(xmas.cat.visionHalfAngleRad, kitchen.cat.visionHalfAngleRad);
+  assert.equal(xmas.cat.hearingRadius, kitchen.cat.hearingRadius);
+  assert.equal(xmas.cat.suspicionFillRate, kitchen.cat.suspicionFillRate);
+  assert.equal(xmas.cat.suspicionDecayRate, kitchen.cat.suspicionDecayRate);
+  assert.equal(xmas.cat.searchDuration, kitchen.cat.searchDuration);
+  assert.equal(xmas.cat.turnRate, kitchen.cat.turnRate);
 });

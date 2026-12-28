@@ -264,11 +264,12 @@ interface LevelSelectProps {
 
 export function LevelSelectOverlay({ save, onSelect, onClose }: LevelSelectProps) {
   return (
-    <ModalShell title="Select Level" onClose={onClose} maxWidthClass="max-w-2xl">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+    <ModalShell title="Select Level" onClose={onClose} maxWidthClass="max-w-3xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {LEVELS.map((lvl) => {
           const prog = save.levels[lvl.id];
           const locked = !prog.unlocked;
+          const showNew = Boolean(lvl.isNew && !prog.newBadgeCleared && !prog.completed);
           return (
             <button
               key={lvl.id}
@@ -287,12 +288,20 @@ export function LevelSelectOverlay({ save, onSelect, onClose }: LevelSelectProps
                   <span className="text-xs font-medium text-[#f4ead5]/65">
                     Level {lvl.index + 1}
                   </span>
-                  {locked && (
+                  {locked ? (
                     <span className="flex items-center gap-1 text-xs text-[#f4ead5]/70">
                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                       Locked
                     </span>
-                  )}
+                  ) : showNew ? (
+                    <span
+                      data-testid={`level-new-badge-${lvl.id}`}
+                      className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider text-[#241709] border border-[#2b1a09]"
+                      style={{ backgroundColor: '#f6c445' }}
+                    >
+                      New
+                    </span>
+                  ) : null}
                 </div>
                 <h3 className="font-display text-lg font-bold text-[#f8ecd1] leading-snug">
                   {lvl.name}

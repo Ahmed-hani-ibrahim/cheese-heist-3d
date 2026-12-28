@@ -12,7 +12,7 @@ export type ScreenState =
 
 export type GraphicsQuality = 'low' | 'medium' | 'high';
 
-export type LevelId = 'kitchen' | 'pantry' | 'cellar';
+export type LevelId = 'kitchen' | 'pantry' | 'cellar' | 'christmas';
 
 export type FurnitureKind =
   | 'counter'
@@ -26,7 +26,10 @@ export type FurnitureKind =
   | 'crate'
   | 'barrel'
   | 'wineRack'
-  | 'sack';
+  | 'sack'
+  | 'tree'
+  | 'fireplace'
+  | 'gift';
 
 export type CatAlertState = 'patrol' | 'suspicious' | 'chase' | 'search';
 
@@ -104,6 +107,7 @@ export interface LevelTheme {
   moonIntensity: number;
   moonPosition: [number, number, number];
   backgroundHex: string;
+  rugColor?: number;
 }
 
 export interface LevelCatConfig {
@@ -157,6 +161,12 @@ export interface LevelDef {
   windows: WindowDef[];
   cat: LevelCatConfig;
   stars: StarThresholds;
+  /** Shows a visual NEW badge on the level select card until completed once. */
+  isNew?: boolean;
+  /** When true, the level is unlocked from the start alongside Level 1. */
+  unlockedByDefault?: boolean;
+  /** Enables procedural Christmas decorations, snowy windows, and Santa hat. */
+  festive?: boolean;
 }
 
 export interface PlayerState {
@@ -302,6 +312,8 @@ export interface LevelProgress {
   bestStars: number;
   bestTime: number | null;
   bestSpotted: number | null;
+  /** Tracks whether a level's NEW badge has been dismissed by completing it once. */
+  newBadgeCleared?: boolean;
 }
 
 export interface GameSettings {

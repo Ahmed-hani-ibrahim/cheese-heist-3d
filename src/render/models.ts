@@ -1,5 +1,11 @@
 import * as THREE from 'three';
 import type { FurnitureDef } from '../game/types';
+import {
+  createChristmasTreeGroup,
+  createFireplaceGroup,
+  createGiftStackGroup,
+  type ChristmasAssetPool,
+} from './christmas';
 
 export interface MouseRig {
   group: THREE.Group;
@@ -780,8 +786,14 @@ export function createFurnitureGroup(
   def: FurnitureDef,
   tracker: DisposableTracker,
   pool: FurnitureAssetPool,
-  castShadow: boolean
+  castShadow: boolean,
+  christmasPool?: ChristmasAssetPool
 ): THREE.Group {
+  if (christmasPool) {
+    if (def.kind === 'tree') return createChristmasTreeGroup(def, tracker, pool, christmasPool, castShadow);
+    if (def.kind === 'fireplace') return createFireplaceGroup(def, tracker, pool, christmasPool, castShadow);
+    if (def.kind === 'gift') return createGiftStackGroup(def, tracker, pool, christmasPool, castShadow);
+  }
   const group = new THREE.Group();
   group.position.set(def.x, 0, def.z);
   if (def.rotationY) group.rotation.y = def.rotationY;

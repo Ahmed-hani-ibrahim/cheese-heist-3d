@@ -29,6 +29,12 @@ import {
   type MouseRig,
   type TrapRig,
 } from './models';
+import {
+  createChristmasAssetPool,
+  createFestiveRoomDecor,
+  createSantaHat,
+  type ChristmasAssetPool,
+} from './christmas';
 import { createProceduralTextures, type ProceduralTextureBundle } from './textures';
 
 export interface GameCanvasProps {
@@ -94,6 +100,7 @@ interface SceneObjects {
   ambientLight: THREE.HemisphereLight;
   moonLight: THREE.DirectionalLight;
   pendantBulbs: THREE.Mesh[];
+  christmasPool: ChristmasAssetPool | null;
 }
 
 function buildVisionConeGeometry(): { geo: THREE.BufferGeometry; positions: Float32Array } {
@@ -176,7 +183,13 @@ function buildLevelScene(
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
   const tracker = createDisposableTracker();
-  const textures = createProceduralTextures(level.theme, level.width, level.depth, maxAnisotropy);
+  const textures = createProceduralTextures(
+    level.theme,
+    level.width,
+    level.depth,
+    maxAnisotropy,
+    Boolean(level.festive)
+  );
   const root = new THREE.Group();
 
   // Lighting rig: cool moonlight key + warm interior lamps + hemisphere fill
@@ -224,8 +237,8 @@ function buildLevelScene(
     })
   );
 
-  // Limit active unshadowed point lights for steady 60 FPS on mid-range phones
-  const activeLightCount = quality === 'low' ? 3 : Math.min(level.lamps.length, 5);
+  // Limit active unshadowed point lights for steady 60 FPS on mid-range phones (reserve 1 slot for festive fireplace hearth)
+  const activeLightCount = quality === 'low' ? (level.festive ? 2 : 3) : Math.min(level.lamps.length, 5);
   level.lamps.forEach((lamp, i) => {
     if (i < activeLightCount) {
       const pl = new THREE.PointLight(lamp.color, lamp.intensity, lamp.distance, 2);
@@ -279,7 +292,9 @@ function buildLevelScene(
   if (tableFurniture) {
     const rugMat = tracker.trackMat(
       new THREE.MeshStandardMaterial({
-        color: level.id === 'pantry' ? 0x6b3a2e : level.id === 'cellar' ? 0x3b2c35 : 0x5c3734,
+        color:
+          level.theme.rugColor ??
+          (level.id === 'pantry' ? 0x6b3a2e : level.id === 'cellar' ? 0x3b2c35 : 0x5c3734),
         roughness: 0.96,
       })
     );
@@ -425,10 +440,16 @@ function buildLevelScene(
 
   // Furniture (shared unitBox + pooled PBR materials across level)
   const furnPool = createFurnitureAssetPool(tracker, textures.woodMap, textures.woodBump, enableBumpMap);
+  const christmasPool = level.festive ? createChristmasAssetPool(tracker) : null;
   level.furniture.forEach((f) => {
-    const fg = createFurnitureGroup(f, tracker, furnPool, castShadows);
+    const fg = createFurnitureGroup(f, tracker, furnPool, castShadows, christmasPool ?? undefined);
     root.add(fg);
   });
+
+  // High wall garlands, instanced fairy lights, wreaths, and snowy window sills (zero collision)
+  if (christmasPool) {
+    root.add(createFestiveRoomDecor(level, tracker, christmasPool));
+  }
 
   // Mouse Hole Exit
   const exitRig = createMouseHoleModel(tracker);
@@ -495,6 +516,9 @@ function buildLevelScene(
 
   // Cat villain + dynamic ray-clipped vision cone
   const catRig = createCatModel(tracker, castShadows);
+  if (level.festive) {
+    catRig.head.add(createSantaHat(tracker));
+  }
   root.add(catRig.group);
   const catShadow = new THREE.Mesh(tracker.trackGeo(new THREE.PlaneGeometry(1.85, 1.85)), shadowMat);
   catShadow.rotation.x = -Math.PI * 0.5;
@@ -602,6 +626,7 @@ function buildLevelScene(
     ambientLight,
     moonLight,
     pendantBulbs,
+    christmasPool,
   };
 }
 
@@ -944,6 +969,28 @@ function SceneController({
       if (objs.particleColorsDirty && objs.particleMesh.instanceColor) {
         objs.particleMesh.instanceColor.needsUpdate = true;
         objs.particleColorsDirty = false;
+      }
+
+      // Gentle fireplace flicker & fairy-light twinkle for festive levels
+      const xp = objs.christmasPool;
+      if (xp && !reduceMotionRef.current) {
+        for (let i = 0; i < xp.flames.length; i++) {
+          const fl = xp.flames[i];
+          const flick = 0.92 + Math.sin(elapsedVisual * 11.5 + i) * 0.1 + Math.sin(elapsedVisual * 21.3) * 0.05;
+          fl.scale.set(0.95 + Math.sin(elapsedVisual * 8.2) * 0.06, flick, 1);
+        }
+        for (let i = 0; i < xp.hearthLights.length; i++) {
+          xp.hearthLights[i].intensity = 25 + Math.sin(elapsedVisual * 9.3 + i) * 3.5;
+        }
+        if (xp.fairyMesh && xp.fairyMesh.instanceColor) {
+          for (let i = 0; i < xp.fairyPositions.length; i++) {
+            const p = xp.fairyPositions[i];
+            const b = 0.68 + 0.32 * Math.sin(elapsedVisual * 2.6 + p.phase);
+            _tmpColor.setHex(xp.fairyBaseColors[i]).multiplyScalar(b);
+            xp.fairyMesh.setColorAt(i, _tmpColor);
+          }
+          xp.fairyMesh.instanceColor.needsUpdate = true;
+        }
       }
     };
 

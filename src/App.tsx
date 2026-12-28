@@ -57,7 +57,7 @@ export default function App() {
   const [levelId, setLevelId] = useState<LevelId>(() => {
     // Pick highest unlocked incomplete level or Kitchen
     const next = LEVELS.find((l) => initialSave.levels[l.id].unlocked && !initialSave.levels[l.id].completed);
-    return next ? next.id : 'kitchen';
+    return next ? next.id : LEVELS[0].id;
   });
   const [screen, setScreen] = useState<ScreenState>(() =>
     webglInfo.available ? 'loading' : 'webglError'
@@ -250,7 +250,7 @@ export default function App() {
       persistSaveData(updated);
       return updated;
     });
-    setLevelId('kitchen');
+    setLevelId(LEVELS[0].id);
   }, []);
 
   // Keyboard listener (WASD, Arrows, Shift, Space, Esc, P, M, Enter on menu)

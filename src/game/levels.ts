@@ -344,6 +344,125 @@ export const LEVELS: LevelDef[] = [
       twoStarMaxSpotted: 2,
     },
   },
+
+  {
+    id: 'christmas',
+    index: 3,
+    name: 'Holiday Parlor',
+    subtitle: 'Snowy night · Tree & fireplace',
+    width: 24,
+    depth: 20,
+    wallHeight: 7.2,
+    isNew: true,
+    unlockedByDefault: true,
+    festive: true,
+    spawn: { x: -9.2, z: 6.4 },
+    spawnFacing: Math.PI * 0.68,
+    exit: { x: -9.8, z: -9.55, wall: 'north', triggerRadius: 1.45 },
+    theme: {
+      floorPrimary: '#24302a',
+      floorSecondary: '#94866f',
+      floorGrout: '#171210',
+      floorStyle: 'checker',
+      wallColor: '#2c1f24',
+      wainscotColor: '#3c251d',
+      baseboardColor: '#21140f',
+      fogColor: '#12101a',
+      ambientSky: 0x7ba4d9,
+      ambientGround: 0x4c2818,
+      ambientIntensity: 0.44,
+      moonColor: 0xaad0ff,
+      moonIntensity: 0.9,
+      moonPosition: [-9, 14, -9],
+      backgroundHex: '#0f1320',
+      rugColor: 0x8f2424,
+    },
+    furniture: [
+      // Cozy brick fireplace centerpiece flush against north wall (z = -10)
+      { id: 'x-fireplace', kind: 'fireplace', x: 0.0, z: -8.9, w: 4.4, d: 2.2, h: 4.6, hideable: false, blocksVision: true, blocksCamera: true },
+
+      // Towering decorated Christmas tree flush into north-east corner (gifts tucked inside footprint)
+      { id: 'x-tree', kind: 'tree', x: 9.8, z: -7.8, w: 4.4, d: 4.4, h: 6.4, hideable: false, blocksVision: true, blocksCamera: true },
+
+      // West holiday sideboard cabinet flush against west wall (x = -12)
+      { id: 'x-cabinet-w', kind: 'cabinet', x: -10.9, z: -2.2, w: 2.2, d: 4.8, h: 4.2, hideable: false, blocksVision: true, blocksCamera: true },
+
+      // Central cocoa island (solid stealth anchor matching Kitchen's island rhythm)
+      { id: 'x-island', kind: 'island', x: 2.8, z: -1.8, w: 4.4, d: 2.6, h: 2.7, hideable: false, blocksVision: true, blocksCamera: true },
+
+      // Hideable festive dining table over crimson rug
+      { id: 'x-table', kind: 'table', x: -2.8, z: 3.4, w: 4.4, d: 2.8, h: 2.4, hideable: true, clearance: 1.65, blocksVision: false, blocksCamera: false },
+      { id: 'x-chair-1', kind: 'chair', x: -5.5, z: 3.4, w: 1.15, d: 1.15, h: 2.8, hideable: true, clearance: 1.1, blocksVision: false, blocksCamera: false },
+      { id: 'x-chair-2', kind: 'chair', x: -0.1, z: 3.4, w: 1.15, d: 1.15, h: 2.8, hideable: true, clearance: 1.1, blocksVision: false, blocksCamera: false },
+
+      // Hideable gift-wrapping side table
+      { id: 'x-side-table', kind: 'table', x: 7.4, z: 5.8, w: 3.6, d: 2.4, h: 2.2, hideable: true, clearance: 1.5, blocksVision: false, blocksCamera: false },
+
+      // Wrapped holiday gift stacks flush against east wall (x = 12)
+      { id: 'x-gift-1', kind: 'gift', x: 10.9, z: 1.4, w: 2.2, d: 2.2, h: 1.85, hideable: false, blocksVision: true, blocksCamera: false, tint: 0xb8292f },
+      { id: 'x-gift-2', kind: 'gift', x: 11.1, z: 3.4, w: 1.8, d: 1.8, h: 1.5, hideable: false, blocksVision: true, blocksCamera: false, tint: 0x266341 },
+
+      // South cabinet flush against south wall (z = 10)
+      { id: 'x-cabinet-s', kind: 'cabinet', x: -3.4, z: 9.0, w: 3.8, d: 2.0, h: 3.0, hideable: false, blocksVision: true, blocksCamera: true },
+    ],
+    cheese: [
+      { id: 'xc-1', x: -2.8, z: 3.4 }, // Under festive dining table
+      { id: 'xc-2', x: 0.0, z: -5.4 }, // In front of glowing fireplace
+      { id: 'xc-3', x: 6.4, z: -5.4 }, // Beside the Christmas tree
+      { id: 'xc-4', x: 7.4, z: 5.8 }, // Under east wrapping table
+      { id: 'xc-5', x: 3.0, z: 2.8 }, // Mid-south parlor floor
+    ],
+    traps: [
+      { id: 'xt-1', x: -7.2, z: -4.2, rotationY: 0.25 },
+      { id: 'xt-2', x: 2.8, z: 0.9, rotationY: Math.PI * 0.5 },
+      { id: 'xt-3', x: 7.4, z: 0.6, rotationY: -0.35 },
+      { id: 'xt-4', x: 4.9, z: -5.8, rotationY: 0.4 },
+    ],
+    lamps: [
+      { x: -2.8, y: 5.3, z: 3.4, color: 0xffc66e, intensity: 28, distance: 16 },
+      { x: 2.8, y: 5.5, z: -1.8, color: 0xffb85c, intensity: 24, distance: 15 },
+      { x: 7.4, y: 4.9, z: 5.8, color: 0xffaa52, intensity: 18, distance: 13 },
+      { x: -8.8, y: 4.2, z: -8.2, color: 0xffe094, intensity: 14, distance: 11 },
+    ],
+    windows: [
+      { x: -6.0, y: 4.6, z: -9.92, w: 3.8, h: 2.8, wall: 'north' },
+      { x: 5.0, y: 4.6, z: -9.92, w: 3.6, h: 2.8, wall: 'north' },
+      { x: 11.92, y: 4.6, z: 1.6, w: 3.8, h: 2.8, wall: 'east' },
+    ],
+    // Exact same cat difficulty parameters as Midnight Kitchen (easiest level)
+    cat: {
+      patrolSpeed: 2.3,
+      suspiciousSpeed: 3.0,
+      chaseSpeed: 4.95,
+      searchSpeed: 2.6,
+      visionRange: 7.8,
+      visionHalfAngleRad: 0.48,
+      hearingRadius: 6.0,
+      suspicionFillRate: 1.1,
+      suspicionDecayRate: 0.48,
+      searchDuration: 3.6,
+      turnRate: 4.2,
+      spawn: { x: 6.2, z: -4.2 },
+      spawnFacing: Math.PI * 0.5,
+      waypoints: [
+        { x: 6.2, z: -4.2 },
+        { x: -5.6, z: -4.2 },
+        { x: -2.0, z: 0.75 },
+        { x: 6.6, z: 0.75 },
+        { x: 3.4, z: 2.2 },
+        { x: 3.4, z: 6.4 },
+        { x: 3.4, z: 2.2 },
+        { x: 6.6, z: 0.75 },
+      ],
+    },
+    // Exact same star thresholds as Midnight Kitchen
+    stars: {
+      threeStarTime: 48,
+      twoStarTime: 78,
+      threeStarMaxSpotted: 0,
+      twoStarMaxSpotted: 2,
+    },
+  },
 ];
 
 export const LEVEL_IDS: LevelId[] = LEVELS.map((l) => l.id);

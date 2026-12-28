@@ -232,12 +232,18 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createWindowTexture(): THREE.CanvasTexture {
+function createWindowTexture(snowy = false): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(256, 256);
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#1e355e');
-  grad.addColorStop(0.55, '#476ea8');
-  grad.addColorStop(1, '#82aee0');
+  if (snowy) {
+    grad.addColorStop(0, '#16284d');
+    grad.addColorStop(0.58, '#385d94');
+    grad.addColorStop(1, '#a9c9ed');
+  } else {
+    grad.addColorStop(0, '#1e355e');
+    grad.addColorStop(0.55, '#476ea8');
+    grad.addColorStop(1, '#82aee0');
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
 
@@ -250,7 +256,7 @@ function createWindowTexture(): THREE.CanvasTexture {
   ctx.fillRect(0, 0, 256, 256);
 
   // Subtle stars
-  ctx.fillStyle = 'rgba(255,255,245,0.8)';
+  ctx.fillStyle = 'rgba(255,255,245,0.85)';
   const stars = [
     [40, 38],
     [82, 58],
@@ -266,6 +272,51 @@ function createWindowTexture(): THREE.CanvasTexture {
     ctx.fill();
   });
 
+  if (snowy) {
+    // Distant snowy rolling hills
+    ctx.fillStyle = '#d7e6f7';
+    ctx.beginPath();
+    ctx.moveTo(0, 256);
+    ctx.lineTo(0, 204);
+    ctx.quadraticCurveTo(75, 182, 145, 208);
+    ctx.quadraticCurveTo(210, 190, 256, 204);
+    ctx.lineTo(256, 256);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dark pine tree silhouettes on winter horizon
+    const pines = [
+      [38, 212, 22, 46],
+      [78, 208, 18, 38],
+      [198, 210, 24, 52],
+      [230, 214, 18, 40],
+    ];
+    ctx.fillStyle = '#1b3545';
+    pines.forEach(([px, py, pw, ph]) => {
+      ctx.beginPath();
+      ctx.moveTo(px, py - ph);
+      ctx.lineTo(px - pw, py);
+      ctx.lineTo(px + pw, py);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Painted snowflakes drifting outside the glass
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    for (let i = 0; i < 36; i++) {
+      const fx = ((i * 73 + 19) % 244) + 6;
+      const fy = ((i * 59 + 11) % 220) + 8;
+      const r = i % 3 === 0 ? 3.2 : 2.1;
+      ctx.beginPath();
+      ctx.arc(fx, fy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft white frost drift along bottom pane
+    ctx.fillStyle = 'rgba(240, 248, 255, 0.92)';
+    ctx.fillRect(0, 238, 256, 18);
+  }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
@@ -276,13 +327,14 @@ export function createProceduralTextures(
   theme: LevelTheme,
   roomWidth: number,
   roomDepth: number,
-  anisotropy: number
+  anisotropy: number,
+  snowyWindows = false
 ): ProceduralTextureBundle {
   const floor = createFloorTextures(theme, roomWidth, roomDepth, anisotropy);
   const wallMap = createWallTexture(theme, anisotropy);
   const wood = createWoodTextures(anisotropy);
   const contactShadow = createContactShadowTexture();
-  const windowMap = createWindowTexture();
+  const windowMap = createWindowTexture(snowyWindows);
 
   return {
     floorMap: floor.map,
